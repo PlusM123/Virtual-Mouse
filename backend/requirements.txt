@@ -1,0 +1,8 @@
+opencv-python
+fastapi
+uvicorn
+websockets
+numpy<2
+mediapipe==0.10.9
+protobuf<4.0.0
+pyautogui

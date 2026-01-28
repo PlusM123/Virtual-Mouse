@@ -1,0 +1,133 @@
+from __future__ import annotations
+
+import time
+from typing import Optional
+
+from utils.config import config
+
+from core.strategies.base import BaseStrategy
+
+try:
+    import pyautogui
+
+    _SCROLL_BACKEND = "pyautogui"
+except Exception:
+    pyautogui = None
+    try:
+        import autopy
+
+        _SCROLL_BACKEND = "autopy"
+    except Exception:
+        autopy = None
+        _SCROLL_BACKEND = "none"
+
+
+class PageControlStrategy(BaseStrategy):
+    def __init__(self) -> None:
+        self._last_trigger = 0.0
+        self._last_palm_y: float | None = None
+        self._debounce = 0.45
+
+    def process(
+        self,
+        landmarks: Optional[list[tuple[float, float]]],
+        image_shape: tuple[int, int] | None,
+    ) -> None:
+        if landmarks is None or len(landmarks) < 21:
+            self._last_palm_y = None
+            return
+        if _SCROLL_BACKEND == "none":
+            return
+        if self._is_thumbs_up(landmarks):
+            self._page_up()
+            self._last_palm_y = None
+            return
+        if self._is_fist(landmarks):
+            self._page_down()
+            self._last_palm_y = None
+            return
+        self._continuous_scroll(landmarks)
+
+    def _is_fist(self, landmarks: list[tuple[float, float]]) -> bool:
+        return (
+            landmarks[4][1] > landmarks[3][1]
+            and landmarks[8][1] > landmarks[6][1]
+            and landmarks[12][1] > landmarks[10][1]
+            and landmarks[16][1] > landmarks[14][1]
+            and landmarks[20][1] > landmarks[18][1]
+        )
+
+    def _is_thumbs_up(self, landmarks: list[tuple[float, float]]) -> bool:
+        thumb_up = landmarks[4][1] < landmarks[3][1] and landmarks[4][1] < landmarks[2][1]
+        others_down = (
+            landmarks[8][1] > landmarks[6][1]
+            and landmarks[12][1] > landmarks[10][1]
+            and landmarks[16][1] > landmarks[14][1]
+            and landmarks[20][1] > landmarks[18][1]
+        )
+        return thumb_up and others_down
+
+    def _page_up(self) -> None:
+        if not self._debounced():
+            return
+        if _SCROLL_BACKEND == "pyautogui" and pyautogui is not None:
+            pyautogui.press("pageup")
+            return
+        self._scroll_by(self._page_scroll_amount())
+
+    def _page_down(self) -> None:
+        if not self._debounced():
+            return
+        if _SCROLL_BACKEND == "pyautogui" and pyautogui is not None:
+            pyautogui.press("pagedown")
+            return
+        self._scroll_by(-self._page_scroll_amount())
+
+    def _continuous_scroll(self, landmarks: list[tuple[float, float]]) -> None:
+        palm_y = self._palm_center_y(landmarks)
+        if self._last_palm_y is None:
+            self._last_palm_y = palm_y
+            return
+        dy = palm_y - self._last_palm_y
+        self._last_palm_y = palm_y
+        sensitivity = self._scroll_sensitivity()
+        amount = int(-dy * 1200.0 * sensitivity)
+        if amount == 0:
+            return
+        self._scroll_by(amount)
+
+    def _scroll_by(self, amount: int) -> None:
+        if amount == 0:
+            return
+        if _SCROLL_BACKEND == "pyautogui" and pyautogui is not None:
+            pyautogui.scroll(amount)
+            return
+        if _SCROLL_BACKEND == "autopy" and autopy is not None:
+            scroll_fn = getattr(autopy.mouse, "scroll", None)
+            if callable(scroll_fn):
+                scroll_fn(amount)
+
+    def _scroll_sensitivity(self) -> float:
+        sensitivity = float(config.scrollSensitivity)
+        if sensitivity <= 0:
+            return 0.1
+        return sensitivity
+
+    def _page_scroll_amount(self) -> int:
+        return int(600 * self._scroll_sensitivity())
+
+    def _debounced(self) -> bool:
+        now = time.time()
+        if now - self._last_trigger < self._debounce:
+            return False
+        self._last_trigger = now
+        return True
+
+    def _palm_center_y(self, landmarks: list[tuple[float, float]]) -> float:
+        return (
+            landmarks[0][1]
+            + landmarks[5][1]
+            + landmarks[9][1]
+            + landmarks[13][1]
+            + landmarks[17][1]
+        ) / 5.0
