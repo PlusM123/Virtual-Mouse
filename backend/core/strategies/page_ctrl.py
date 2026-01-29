@@ -27,6 +27,7 @@ class PageControlStrategy(BaseStrategy):
         self._last_trigger = 0.0
         self._last_palm_y: float | None = None
         self._debounce = 0.45
+        self._gesture_locked = False  # 状态锁：用于强制“触发一次后必须松开”
 
     def process(
         self,
@@ -35,6 +36,7 @@ class PageControlStrategy(BaseStrategy):
     ) -> None:
         if landmarks is None or len(landmarks) < 21:
             self._last_palm_y = None
+            self._gesture_locked = False  # 没有手时，重置锁
             return
         if _SCROLL_BACKEND == "none":
             return
@@ -52,9 +54,23 @@ class PageControlStrategy(BaseStrategy):
                 triggered = True
 
             if triggered:
+                # 如果当前已经被锁定（即上次触发后还没有松开），则忽略
+                if self._gesture_locked:
+                    return
+
+                # 执行翻页
+                if gesture == "thumbsUp":
+                    print("thumbsUp操作")
+                elif gesture == "fist":
+                    print("fist操作")
+                
                 self._page_down()
                 self._last_palm_y = None
+                self._gesture_locked = True  # 触发成功，上锁
                 return
+            
+            # 如果没有检测到触发手势，则解锁，允许下一次触发
+            self._gesture_locked = False
             
             # 翻页模式下不执行连续滚动
             self._last_palm_y = None

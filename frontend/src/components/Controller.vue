@@ -170,7 +170,7 @@ const props = withDefaults(defineProps<{
   config?: Config
 }>(), {
   config: () => ({
-    enabled: true,
+    enabled: false,
     showVideo: true,
     mode: 'mouse',
     mouseSensitivity: 0.5,

@@ -42,7 +42,7 @@ interface Config {
 
 // 默认配置
 const defaultConfig: Config = {
-  enabled: true,
+  enabled: false,
   showVideo: true,
   mode: 'mouse',
   mouseSensitivity: 0.5,

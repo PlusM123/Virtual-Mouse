@@ -6,7 +6,7 @@ from typing import Literal, Any
 
 @dataclass
 class Config:
-    enabled: bool = True
+    enabled: bool = False
     showVideo: bool = True
     mode: Literal["mouse", "scroll"] = "mouse"
     mouseSensitivity: float = 0.5
