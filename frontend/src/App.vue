@@ -176,6 +176,7 @@ onUnmounted(() => {
   justify-content: flex-start;
   /* 允许右侧在垂直方向滚动，如果内容过多 */
   overflow-y: auto; 
+  overflow-x: hidden;
 }
 
 .status-overlay {
