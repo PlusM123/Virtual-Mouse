@@ -50,8 +50,6 @@ class PageControlStrategy(BaseStrategy):
 
             if gesture == "thumbsUp" and self._is_thumbs_up(landmarks):
                 triggered = True
-            elif gesture == "fist" and self._is_fist(landmarks):
-                triggered = True
 
             if triggered:
                 # 如果当前已经被锁定（即上次触发后还没有松开），则忽略
@@ -59,11 +57,6 @@ class PageControlStrategy(BaseStrategy):
                     return
 
                 # 执行翻页
-                if gesture == "thumbsUp":
-                    print("thumbsUp操作")
-                elif gesture == "fist":
-                    print("fist操作")
-                
                 self._page_down()
                 self._last_palm_y = None
                 self._gesture_locked = True  # 触发成功，上锁
@@ -108,16 +101,43 @@ class PageControlStrategy(BaseStrategy):
         self._scroll_by(-self._page_scroll_amount())
 
     def _continuous_scroll(self, landmarks: list[tuple[float, float]]) -> None:
+        # Lazy initialization for existing instances or hot-reloads
+        if not hasattr(self, "_locked_scroll_dir"):
+            self._locked_scroll_dir = 0
+            self._last_scroll_ts = 0.0
+            self._scroll_lock_duration = 1
+
         palm_y = self._palm_center_y(landmarks)
         if self._last_palm_y is None:
             self._last_palm_y = palm_y
             return
+            
         dy = palm_y - self._last_palm_y
         self._last_palm_y = palm_y
+        
         sensitivity = self._scroll_sensitivity()
-        amount = int(-dy * 1200.0 * sensitivity)
+        amount = int(-dy * 700.0 * sensitivity)
+        
         if amount == 0:
             return
+
+        now = time.time()
+        current_dir = 1 if amount > 0 else -1
+
+        # 方向锁逻辑：如果方向改变且距离上次滚动时间过短，则忽略（防止回位误触）
+        if self._locked_scroll_dir != 0 and current_dir != self._locked_scroll_dir:
+            if now - self._last_scroll_ts < self._scroll_lock_duration:
+                # 忽略此次反向移动
+                return
+            else:
+                # 超过锁定期，允许反向
+                self._locked_scroll_dir = current_dir
+        
+        # 首次或同向移动，更新方向
+        if self._locked_scroll_dir == 0:
+            self._locked_scroll_dir = current_dir
+            
+        self._last_scroll_ts = now
         self._scroll_by(amount)
 
     def _scroll_by(self, amount: int) -> None:
