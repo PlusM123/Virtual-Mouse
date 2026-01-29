@@ -30,11 +30,6 @@ import Controller from './components/Controller.vue';
 interface Config {
   enabled: boolean;
   showVideo: boolean;
-  mode: 'mouse' | 'scroll';
-  mouseSensitivity: number;
-  clickGesture: 'pinch' | 'two_finger' | 'three_finger';
-  rightClickGesture: 'two_finger' | 'three_finger' | 'pinch';
-  fourFingerDrag: boolean;
   scrollSensitivity: number;
   scrollGesture: 'thumbs_up';
   scrollMode: 'vertical' | 'horizontal';
@@ -44,11 +39,6 @@ interface Config {
 const defaultConfig: Config = {
   enabled: false,
   showVideo: true,
-  mode: 'mouse',
-  mouseSensitivity: 0.5,
-  clickGesture: 'pinch',
-  rightClickGesture: 'two_finger',
-  fourFingerDrag: false,
   scrollSensitivity: 0.5,
   scrollGesture: 'thumbs_up',
   scrollMode: 'horizontal'

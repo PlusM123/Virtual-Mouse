@@ -96,7 +96,7 @@ class MouseControlStrategy(BaseStrategy):
         self, gesture: str, landmarks: list[tuple[float, float]]
     ) -> bool:
         if gesture == "pinch":
-            return self._distance(landmarks[4], landmarks[8]) < 0.04
+            return self._distance(landmarks[4], landmarks[8]) < 0.1
         if gesture == "two_finger":
             return self._distance(landmarks[8], landmarks[12]) < 0.035
         if gesture == "three_finger":

@@ -8,11 +8,6 @@ from typing import Literal, Any
 class Config:
     enabled: bool = False
     showVideo: bool = True
-    mode: Literal["mouse", "scroll"] = "mouse"
-    mouseSensitivity: float = 0.5
-    clickGesture: Literal["pinch", "two_finger", "three_finger", "none"] = "pinch"
-    rightClickGesture: Literal["two_finger", "three_finger", "pinch", "none"] = "two_finger"
-    fourFingerDrag: bool = False
     scrollSensitivity: float = 0.5
     scrollMode: Literal["vertical", "horizontal"] = "vertical"
     scrollGesture: Literal["thumbsUp"] = "thumbsUp"

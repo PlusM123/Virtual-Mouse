@@ -29,86 +29,12 @@
           <span class="slider round"></span>
         </label>
       </div>
-
-      <div class="control-item">
-        <label>模式选择</label>
-        <select 
-          :value="localConfig.mode"
-          @change="updateConfig('mode', ($event.target as HTMLSelectElement).value as Config['mode'])"
-        >
-          <option value="mouse">鼠标模式</option>
-          <option value="scroll">翻页模式</option>
-        </select>
-      </div>
     </div>
 
     <hr class="divider" />
 
-    <!-- 鼠标模式设置 -->
-    <div v-if="localConfig.mode === 'mouse'" class="mode-settings">
-      <h4>鼠标模式设置</h4>
-      
-      <div class="control-item">
-        <label>鼠标灵敏度: {{ localConfig.mouseSensitivity }}</label>
-        <input 
-          type="range" 
-          min="0.1" 
-          max="1" 
-          step="0.1"
-          :value="localConfig.mouseSensitivity"
-          @input="updateConfig('mouseSensitivity', parseFloat(($event.target as HTMLInputElement).value))"
-        >
-      </div>
-
-      <div class="control-item">
-        <label>点击逻辑</label>
-        <select 
-          :value="localConfig.clickGesture"
-          @change="updateConfig('clickGesture', ($event.target as HTMLSelectElement).value as Config['clickGesture'])"
-        >
-          <option 
-            v-for="gesture in availableGestures" 
-            :key="gesture.value" 
-            :value="gesture.value"
-            :disabled="localConfig.rightClickGesture === gesture.value"
-          >
-            {{ gesture.label }}
-          </option>
-        </select>
-      </div>
-
-      <div class="control-item">
-        <label>右键逻辑</label>
-        <select 
-          :value="localConfig.rightClickGesture"
-          @change="updateConfig('rightClickGesture', ($event.target as HTMLSelectElement).value as Config['rightClickGesture'])"
-        >
-          <option 
-            v-for="gesture in availableGestures" 
-            :key="gesture.value" 
-            :value="gesture.value"
-            :disabled="localConfig.clickGesture === gesture.value"
-          >
-            {{ gesture.label }}
-          </option>
-        </select>
-      </div>
-
-      <div class="control-item">
-        <label>四指拖动</label>
-        <label class="switch">
-          <input 
-            type="checkbox" 
-            :checked="localConfig.fourFingerDrag"
-            @change="updateConfig('fourFingerDrag', ($event.target as HTMLInputElement).checked)"
-          >
-          <span class="slider round"></span>
-        </label>
-      </div>
-    </div>
-
     <!-- 翻页模式设置 -->
-    <div v-if="localConfig.mode === 'scroll'" class="mode-settings">
+    <div class="mode-settings">
       <h4>翻页模式设置</h4>
       
       <div class="control-item">
@@ -144,11 +70,6 @@ import { reactive, watch } from 'vue';
 interface Config {
   enabled: boolean;
   showVideo: boolean;
-  mode: 'mouse' | 'scroll';
-  mouseSensitivity: number;
-  clickGesture: 'pinch' | 'two_finger' | 'three_finger';
-  rightClickGesture: 'two_finger' | 'three_finger' | 'pinch';
-  fourFingerDrag: boolean;
   scrollSensitivity: number;
   scrollGesture: 'thumbs_up';
   scrollMode: 'vertical' | 'horizontal'
@@ -161,11 +82,6 @@ const props = withDefaults(defineProps<{
   config: () => ({
     enabled: false,
     showVideo: true,
-    mode: 'mouse',
-    mouseSensitivity: 0.5,
-    clickGesture: 'pinch',
-    rightClickGesture: 'two_finger',
-    fourFingerDrag: false,
     scrollSensitivity: 0.5,
     scrollGesture: 'thumbs_up',
     scrollMode: 'horizontal'
@@ -184,14 +100,6 @@ const localConfig = reactive<Config>({ ...props.config });
 watch(() => props.config, (newVal) => {
   Object.assign(localConfig, newVal);
 }, { deep: true });
-
-// 可用的手势选项
-const availableGestures = [
-  { label: '捏合', value: 'pinch' },
-  { label: '双指', value: 'two_finger' },
-  { label: '三指', value: 'three_finger' },
-  { label: '无', value: 'none' }
-] as const;
 
 // 更新配置并触发事件
 const updateConfig = <K extends keyof Config>(key: K, value: Config[K]) => {
