@@ -187,16 +187,13 @@ watch(() => props.config, (newVal) => {
 const availableGestures = [
   { label: '捏合', value: 'pinch' },
   { label: '双指', value: 'two_finger' },
-  { label: '三指', value: 'three_finger' }
+  { label: '三指', value: 'three_finger' },
+  { label: '无', value: 'none' }
 ] as const;
 
 // 更新配置并触发事件
 const updateConfig = <K extends keyof Config>(key: K, value: Config[K]) => {
   localConfig[key] = value;
-  
-  // 简单的冲突解决逻辑：如果点击逻辑和右键逻辑相同，且用户刚改了其中一个，需要处理
-  // 这里我们已经在 UI 上通过 disabled 属性防止了选择相同的，但为了健壮性，可以在这里做额外检查
-  // 但目前 UI 限制已经足够友好
   
   emit('update:config', { ...localConfig });
 };

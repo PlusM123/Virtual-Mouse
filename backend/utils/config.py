@@ -10,11 +10,11 @@ class Config:
     showVideo: bool = True
     mode: Literal["mouse", "scroll"] = "mouse"
     mouseSensitivity: float = 0.5
-    clickGesture: str = "pinch"
-    rightClickGesture: str = "two_finger"
+    clickGesture: Literal["pinch", "two_finger", "three_finger", "none"] = "pinch"
+    rightClickGesture: Literal["two_finger", "three_finger", "pinch", "none"] = "two_finger"
     fourFingerDrag: bool = False
     scrollSensitivity: float = 0.5
-    scrollGesture: str = "fist"
+    scrollGesture: Literal["fist", "thumbsUp"] = "fist"
 
     def update(self, data: dict[str, Any]) -> None:
         for key, value in data.items():

@@ -38,14 +38,20 @@ class PageControlStrategy(BaseStrategy):
             return
         if _SCROLL_BACKEND == "none":
             return
-        if self._is_thumbs_up(landmarks):
-            self._page_up()
-            self._last_palm_y = None
-            return
-        if self._is_fist(landmarks):
+
+        gesture = config.scrollGesture
+        triggered = False
+
+        if gesture == "thumbsUp" and self._is_thumbs_up(landmarks):
+            triggered = True
+        elif gesture == "fist" and self._is_fist(landmarks):
+            triggered = True
+
+        if triggered:
             self._page_down()
             self._last_palm_y = None
             return
+
         self._continuous_scroll(landmarks)
 
     def _is_fist(self, landmarks: list[tuple[float, float]]) -> bool:
