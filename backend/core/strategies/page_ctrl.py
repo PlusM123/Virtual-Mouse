@@ -48,7 +48,7 @@ class PageControlStrategy(BaseStrategy):
             gesture = config.scrollGesture
             triggered = False
 
-            if gesture == "thumbsUp" and self._is_thumbs_up(landmarks):
+            if self._is_thumbs_up(landmarks):
                 triggered = True
 
             if triggered:
@@ -105,7 +105,7 @@ class PageControlStrategy(BaseStrategy):
         if not hasattr(self, "_locked_scroll_dir"):
             self._locked_scroll_dir = 0
             self._last_scroll_ts = 0.0
-            self._scroll_lock_duration = 1
+            self._scroll_lock_duration = 0.5
 
         palm_y = self._palm_center_y(landmarks)
         if self._last_palm_y is None:
