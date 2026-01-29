@@ -39,20 +39,31 @@ class PageControlStrategy(BaseStrategy):
         if _SCROLL_BACKEND == "none":
             return
 
-        gesture = config.scrollGesture
-        triggered = False
+        scroll_mode = config.scrollMode
 
-        if gesture == "thumbsUp" and self._is_thumbs_up(landmarks):
-            triggered = True
-        elif gesture == "fist" and self._is_fist(landmarks):
-            triggered = True
+        # 左右翻页模式：仅支持手势翻页
+        if scroll_mode == "horizontal":
+            gesture = config.scrollGesture
+            triggered = False
 
-        if triggered:
-            self._page_down()
+            if gesture == "thumbsUp" and self._is_thumbs_up(landmarks):
+                triggered = True
+            elif gesture == "fist" and self._is_fist(landmarks):
+                triggered = True
+
+            if triggered:
+                self._page_down()
+                self._last_palm_y = None
+                return
+            
+            # 翻页模式下不执行连续滚动
             self._last_palm_y = None
             return
 
-        self._continuous_scroll(landmarks)
+        # 上下滑动模式：仅支持连续滚动
+        elif scroll_mode == "vertical":
+            self._continuous_scroll(landmarks)
+            return
 
     def _is_fist(self, landmarks: list[tuple[float, float]]) -> bool:
         return (

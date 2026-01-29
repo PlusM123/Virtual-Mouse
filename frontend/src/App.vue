@@ -37,6 +37,7 @@ interface Config {
   fourFingerDrag: boolean;
   scrollSensitivity: number;
   scrollGesture: 'fist' | 'thumbs_up';
+  scrollMode: 'vertical' | 'horizontal';
 }
 
 // 默认配置
@@ -49,7 +50,8 @@ const defaultConfig: Config = {
   rightClickGesture: 'two_finger',
   fourFingerDrag: false,
   scrollSensitivity: 0.5,
-  scrollGesture: 'fist'
+  scrollGesture: 'fist',
+  scrollMode: 'horizontal'
 };
 
 // 响应式状态

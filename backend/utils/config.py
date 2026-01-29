@@ -14,6 +14,7 @@ class Config:
     rightClickGesture: Literal["two_finger", "three_finger", "pinch", "none"] = "two_finger"
     fourFingerDrag: bool = False
     scrollSensitivity: float = 0.5
+    scrollMode: Literal["vertical", "horizontal"] = "vertical"
     scrollGesture: Literal["fist", "thumbsUp"] = "fist"
 
     def update(self, data: dict[str, Any]) -> None:
