@@ -81,15 +81,6 @@ class PageControlStrategy(BaseStrategy):
             self._continuous_scroll(landmarks)
             return
 
-    def _is_fist(self, landmarks: list[tuple[float, float]]) -> bool:
-        return (
-            landmarks[4][1] > landmarks[3][1]
-            and landmarks[8][1] > landmarks[6][1]
-            and landmarks[12][1] > landmarks[10][1]
-            and landmarks[16][1] > landmarks[14][1]
-            and landmarks[20][1] > landmarks[18][1]
-        )
-
     def _is_thumbs_up(self, landmarks: list[tuple[float, float]]) -> bool:
         thumb_up = landmarks[4][1] < landmarks[3][1] and landmarks[4][1] < landmarks[2][1]
         others_down = (

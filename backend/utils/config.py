@@ -15,7 +15,7 @@ class Config:
     fourFingerDrag: bool = False
     scrollSensitivity: float = 0.5
     scrollMode: Literal["vertical", "horizontal"] = "vertical"
-    scrollGesture: Literal["fist", "thumbsUp"] = "fist"
+    scrollGesture: Literal["thumbsUp"] = "thumbsUp"
 
     def update(self, data: dict[str, Any]) -> None:
         for key, value in data.items():

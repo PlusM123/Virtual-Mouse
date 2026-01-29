@@ -36,7 +36,7 @@ interface Config {
   rightClickGesture: 'two_finger' | 'three_finger' | 'pinch';
   fourFingerDrag: boolean;
   scrollSensitivity: number;
-  scrollGesture: 'fist' | 'thumbs_up';
+  scrollGesture: 'thumbs_up';
   scrollMode: 'vertical' | 'horizontal';
 }
 
@@ -50,7 +50,7 @@ const defaultConfig: Config = {
   rightClickGesture: 'two_finger',
   fourFingerDrag: false,
   scrollSensitivity: 0.5,
-  scrollGesture: 'fist',
+  scrollGesture: 'thumbs_up',
   scrollMode: 'horizontal'
 };
 

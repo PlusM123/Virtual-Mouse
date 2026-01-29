@@ -133,17 +133,6 @@
           <option value="horizontal">左右翻页</option>
         </select>
       </div>
-
-      <div class="control-item" v-if="localConfig.scrollMode === 'horizontal'">
-        <label>翻页逻辑</label>
-        <select 
-          :value="localConfig.scrollGesture"
-          @change="updateConfig('scrollGesture', ($event.target as HTMLSelectElement).value as Config['scrollGesture'])"
-        >
-          <option value="fist">握拳</option>
-          <option value="thumbsUp">点赞</option>
-        </select>
-      </div>
     </div>
   </div>
 </template>
@@ -161,7 +150,7 @@ interface Config {
   rightClickGesture: 'two_finger' | 'three_finger' | 'pinch';
   fourFingerDrag: boolean;
   scrollSensitivity: number;
-  scrollGesture: 'fist' | 'thumbs_up';
+  scrollGesture: 'thumbs_up';
   scrollMode: 'vertical' | 'horizontal'
 }
 
@@ -178,7 +167,7 @@ const props = withDefaults(defineProps<{
     rightClickGesture: 'two_finger',
     fourFingerDrag: false,
     scrollSensitivity: 0.5,
-    scrollGesture: 'fist',
+    scrollGesture: 'thumbs_up',
     scrollMode: 'horizontal'
   })
 });
